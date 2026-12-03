@@ -296,7 +296,10 @@ function truncateText(text, maxLength) {
 // Build a trimmed page excerpt for AI trust analysis
 function getPageTextForTrustAnalysis() {
   const mainContent = typeof getMainContent === 'function' ? getMainContent() : document.body;
-  const rawText = getPageTextExcludingVerity(mainContent || document.body).replace(/\s+/g, ' ').trim();
+  let rawText = getPageTextExcludingVerity(mainContent || document.body).replace(/\s+/g, ' ').trim();
+  if (!rawText && mainContent !== document.body) {
+    rawText = getPageTextExcludingVerity(document.body).replace(/\s+/g, ' ').trim();
+  }
 
   // Keep payload small for API cost/latency
   return rawText.slice(0, 6000);
