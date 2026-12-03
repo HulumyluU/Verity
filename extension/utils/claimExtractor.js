@@ -13,8 +13,7 @@ function extractClaimsFromPage() {
     return [];
   }
   
-  // Get all text
-  const text = mainContent.innerText || mainContent.textContent;
+  const text = getPageTextExcludingVerity(mainContent);
   
   // Split into sentences
   const sentences = text.match(/[^.!?]+[.!?]+/g) || [];
@@ -75,6 +74,24 @@ function getMainContent() {
   
   // Fallback to body
   return document.body;
+}
+
+const VERITY_UI_SELECTOR = '[class^="verity-"], [class*=" verity-"]';
+
+/**
+ * Page text without Verity's own injected UI (trust badge, notifications, modal),
+ * so the extension never fact-checks or sends its own widgets to Claude.
+ */
+function getPageTextExcludingVerity(root) {
+  if (!root) return '';
+  if (!root.querySelector(VERITY_UI_SELECTOR)) {
+    return root.innerText || root.textContent || '';
+  }
+
+  const clone = root.cloneNode(true);
+  clone.querySelectorAll(VERITY_UI_SELECTOR).forEach((el) => el.remove());
+  clone.querySelectorAll('script, style, noscript').forEach((el) => el.remove());
+  return clone.textContent || '';
 }
 
 console.log('✅ Claim Extractor loaded');

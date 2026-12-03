@@ -46,6 +46,9 @@ function setupEventListeners() {
   // Test connection button
   document.getElementById('testConnection').addEventListener('click', testConnection);
   
+  // Test Claude key button
+  document.getElementById('testClaudeKey').addEventListener('click', testClaudeKey);
+
   // Clear cache button
   document.getElementById('clearCache').addEventListener('click', clearCache);
   
@@ -103,6 +106,36 @@ async function testConnection() {
     statusEl.textContent = '';
     statusEl.className = 'connection-status';
   }, 3000);
+}
+
+// Test the Claude API key currently in the input (does not need to be saved first)
+function testClaudeKey() {
+  const apiKey = (document.getElementById('claudeApiKey')?.value || '').trim();
+  const statusEl = document.getElementById('claudeKeyStatus');
+
+  if (!apiKey) {
+    statusEl.textContent = '✕ Enter a Claude API key first';
+    statusEl.className = 'connection-status error';
+    return;
+  }
+
+  statusEl.textContent = 'Testing...';
+  statusEl.className = 'connection-status testing';
+
+  chrome.runtime.sendMessage({ action: 'testClaudeKey', apiKey }, (response) => {
+    if (chrome.runtime.lastError) {
+      statusEl.textContent = `✕ ${chrome.runtime.lastError.message}`;
+      statusEl.className = 'connection-status error';
+      return;
+    }
+    if (response?.ok) {
+      statusEl.textContent = '✓ Claude key works';
+      statusEl.className = 'connection-status success';
+    } else {
+      statusEl.textContent = `✕ ${response?.error || 'Claude key test failed'}`;
+      statusEl.className = 'connection-status error';
+    }
+  });
 }
 
 // Clear cache

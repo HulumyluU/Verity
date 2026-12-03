@@ -281,6 +281,12 @@ function getStatusText(score) {
   return 'High Risk';
 }
 
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = String(text ?? '');
+  return div.innerHTML;
+}
+
 // Truncate text
 function truncateText(text, maxLength) {
   if (text.length <= maxLength) return text;
@@ -290,7 +296,7 @@ function truncateText(text, maxLength) {
 // Build a trimmed page excerpt for AI trust analysis
 function getPageTextForTrustAnalysis() {
   const mainContent = typeof getMainContent === 'function' ? getMainContent() : document.body;
-  const rawText = (mainContent?.innerText || document.body?.innerText || '').replace(/\s+/g, ' ').trim();
+  const rawText = getPageTextExcludingVerity(mainContent || document.body).replace(/\s+/g, ' ').trim();
 
   // Keep payload small for API cost/latency
   return rawText.slice(0, 6000);
@@ -318,6 +324,9 @@ async function analyzeTrustWithClaudeViaBackground(payload, timeoutMs = 15000) {
         }
 
         if (!response || !response.ok) {
+          if (response?.error) {
+            console.warn('Verity: Claude trust analysis failed:', response.error);
+          }
           resolve(null);
           return;
         }
@@ -472,6 +481,7 @@ function showVerificationModal(result) {
               <h3>No Fact-Checks Found</h3>
               <p>This claim hasn't been fact-checked by our sources yet.</p>
               <p class="tip">This doesn't mean it's false - just that it's not in our database.</p>
+              ${result.aiError ? `<p class="tip">AI check failed: ${escapeHtml(result.aiError)}</p>` : ''}
             </div>
           `}
         </div>
