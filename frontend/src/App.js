@@ -8,7 +8,9 @@ import History from './pages/History';
 import './styles/global.css';
 
 function App() {
-  const [currentPage, setCurrentPage] = useState('home');
+  const [currentPage, setCurrentPage] = useState(
+    () => window.location.hash.replace('#', '') || 'home'
+  );
 
   const renderPage = () => {
     switch (currentPage) {

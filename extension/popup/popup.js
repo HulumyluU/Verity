@@ -134,24 +134,11 @@ function setupEventListeners() {
     });
   }
   
-  // How It Works button - opens frontend page
+  // How It Works button - opens the official website
   const learnMoreBtn = document.getElementById('learnMoreBtn');
   if (learnMoreBtn) {
     learnMoreBtn.addEventListener('click', () => {
-      chrome.tabs.create({
-        url: 'http://localhost:3000'
-      });
-      
-      // After page opens, navigate to how-it-works
-      setTimeout(() => {
-        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-          if (tabs[0]) {
-            chrome.tabs.update(tabs[0].id, { 
-              url: 'http://localhost:3000' 
-            });
-          }
-        });
-      }, 500);
+      chrome.tabs.create({ url: 'https://verityextension.netlify.app/#how-it-works' });
     });
   }
 }
