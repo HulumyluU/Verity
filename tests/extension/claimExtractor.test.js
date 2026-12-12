@@ -35,6 +35,24 @@ describe('extension: claimExtractor', () => {
     expect(first.confidence).toBe(60);
   });
 
+  it("ignores Verity's own injected UI when extracting claims", () => {
+    const dom = new JSDOM(
+      `<!doctype html><html><body>
+        <p>A recent study found that 70% of readers skim headlines.</p>
+        <div class="verity-trust-badge">Research shows this domain is not in our database 52%.</div>
+      </body></html>`,
+      { url: 'https://example.com' }
+    );
+
+    const ctx = loadExtensionScriptIntoContext(scriptPath, {
+      window: dom.window,
+      document: dom.window.document
+    });
+
+    const claims = ctx.extractClaimsFromPage();
+    expect(claims.map((c) => c.text)).toEqual(['A recent study found that 70% of readers skim headlines.']);
+  });
+
   function buildSentenceWithExactTrimLength(targetLength) {
     // The detector only keeps sentences with:
     // - trimmed.length >= 20
